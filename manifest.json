@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "TestSnap - 测试随手记",
+  "version": "1.0.0",
+  "description": "测试过程中随手记录场景，无需切换页面。浮层输入，自动关联页面信息，事后统一回顾。",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "utils/constants.js",
+        "utils/helpers.js",
+        "content-script/floating-button.js",
+        "content-script/note-panel.js",
+        "content-script/review-panel.js",
+        "content-script/content.js"
+      ],
+      "css": ["content-script/content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/panel.html"
+  },
+  "commands": {
+    "toggle-note-panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U"
+      },
+      "description": "唤起/收起随手记浮层"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "TestSnap - 测试随手记",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

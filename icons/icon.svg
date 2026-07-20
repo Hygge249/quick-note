@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圆角矩形 -->
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bg)"/>
+  <!-- 记事本图标 -->
+  <rect x="36" y="24" width="56" height="72" rx="4" fill="white" opacity="0.95"/>
+  <!-- 横线 -->
+  <line x1="44" y1="40" x2="84" y2="40" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+  <line x1="44" y1="52" x2="76" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="44" y1="62" x2="80" y2="62" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="44" y1="72" x2="68" y2="72" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 加号 / 笔尖 -->
+  <circle cx="88" cy="88" r="18" fill="#10B981"/>
+  <line x1="88" y1="80" x2="88" y2="96" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <line x1="80" y1="88" x2="96" y2="88" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</svg>

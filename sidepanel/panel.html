@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestSnap - 测试随手记</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <!-- 顶部工具栏 -->
+  <header id="sp-header">
+    <h1 id="sp-logo">📝 TestSnap v2</h1>
+    <div id="sp-toolbar">
+      <button id="sp-refresh-btn" class="sp-btn-icon" title="刷新">🔄</button>
+      <button id="sp-export-btn" class="sp-btn-icon" title="导出笔记">📥</button>
+    </div>
+  </header>
+
+  <!-- 搜索栏 -->
+  <div id="sp-search-bar">
+    <input id="sp-search-input" type="text" placeholder="🔍 搜索笔记内容、标签、页面..." />
+    <button id="sp-search-clear" class="sp-btn-clear hidden">✕</button>
+  </div>
+
+  <!-- 筛选栏 -->
+  <div id="sp-filter-bar">
+    <select id="sp-status-filter">
+      <option value="all">📋 全部</option>
+      <option value="pending">📝 待处理</option>
+      <option value="resolved">✅ 已处理</option>
+    </select>
+    <select id="sp-sort-select">
+      <option value="createdAt_desc">🕐 最新</option>
+      <option value="createdAt_asc">🕐 最早</option>
+      <option value="domain">🌐 按域名</option>
+    </select>
+  </div>
+
+  <!-- 标签筛选条 -->
+  <div id="sp-tag-bar" class="hidden">
+    <div id="sp-tag-chips"></div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div id="sp-main">
+    <!-- 笔记列表 -->
+    <div id="sp-list-panel">
+      <div id="sp-list-container">
+        <div id="sp-list"></div>
+        <div id="sp-list-empty" class="sp-empty hidden">
+          <div class="sp-empty-icon">📋</div>
+          <p class="sp-empty-text">暂无笔记</p>
+          <p class="sp-empty-hint">在任意网页按 <kbd>Ctrl+Shift+U</kbd> 开始记录</p>
+        </div>
+        <div id="sp-list-loading" class="sp-loading hidden">
+          <div class="sp-spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 笔记详情 -->
+    <div id="sp-detail-panel">
+      <div id="sp-detail-empty" class="sp-empty">
+        <div class="sp-empty-icon">👈</div>
+        <p class="sp-empty-text">选择一条笔记查看详情</p>
+      </div>
+      <div id="sp-detail-content" class="hidden">
+        <!-- 动态渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑弹层 -->
+  <div id="sp-edit-overlay" class="sp-overlay hidden">
+    <div id="sp-edit-dialog">
+      <h3 id="sp-edit-title">编辑笔记</h3>
+      <div id="sp-edit-pageinfo" class="sp-small-text"></div>
+      <textarea id="sp-edit-textarea" rows="5"></textarea>
+      <div id="sp-edit-tags">
+        <div id="sp-edit-tag-chips"></div>
+        <input id="sp-edit-tag-input" type="text" placeholder="+ 添加标签" maxlength="20" />
+      </div>
+      <div id="sp-edit-actions">
+        <button id="sp-edit-cancel" class="sp-btn-secondary">取消</button>
+        <button id="sp-edit-save" class="sp-btn-primary">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认弹层 -->
+  <div id="sp-delete-overlay" class="sp-overlay hidden">
+    <div id="sp-delete-dialog">
+      <h3>确认删除</h3>
+      <p>删除后不可恢复，确定要删除这条笔记吗？</p>
+      <div id="sp-delete-actions">
+        <button id="sp-delete-cancel" class="sp-btn-secondary">取消</button>
+        <button id="sp-delete-confirm" class="sp-btn-danger">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="sp-toast" class="sp-toast hidden"></div>
+
+  <script src="../utils/constants.js"></script>
+  <script src="../utils/helpers.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
