@@ -14,6 +14,7 @@ var FloatingButton = (function () {
     this._onClick = null;
     this._badgeCount = 0;
     this._isPanelOpen = false;
+    this._wasDragged = false;
 
     // 恢复保存的位置
     this._position = this._loadPosition();
@@ -28,7 +29,8 @@ var FloatingButton = (function () {
       this._wrapper = document.createElement('div');
       this._wrapper.id = 'ts-floating-btn';
       this._wrapper.innerHTML = this._getHTML();
-      this.container.appendChild(this._wrapper);
+      // 直接挂到 body，避免 Shadow DOM 定位问题
+      document.body.appendChild(this._wrapper);
 
       // 绑定事件
       this._bindEvents();
@@ -41,7 +43,7 @@ var FloatingButton = (function () {
     },
 
     _getHTML: function () {
-      return '<button id="ts-btn" title="随手记 (Ctrl+Shift+N)" aria-label="打开随手记">' +
+      return '<button id="ts-btn" title="随手记 (Ctrl+Shift+U)&#10;长按可拖动" aria-label="打开随手记"' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M12 20h9"/>' +
         '<path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>' +
@@ -54,9 +56,13 @@ var FloatingButton = (function () {
       var self = this;
       var btn = this._wrapper.querySelector('#ts-btn');
 
-      // 点击按钮 → 唤起面板
+      // 点击按钮 → 唤起面板（拖动后不触发）
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (self._wasDragged) {
+          self._wasDragged = false;
+          return;
+        }
         if (self._onClick) {
           self._onClick();
         }
@@ -71,10 +77,10 @@ var FloatingButton = (function () {
     _setupDrag: function () {
       var self = this;
       var btn = this._wrapper;
-      var longPressTimer = null;
       var isDragging = false;
+      var hasMoved = false;
       var startX, startY, initialLeft, initialTop;
-      var LONG_PRESS_DURATION = 300;
+      var DRAG_THRESHOLD = 3;
 
       function getPos(e) {
         return {
@@ -87,17 +93,15 @@ var FloatingButton = (function () {
       btn.addEventListener('touchstart', onDown, { passive: false });
 
       function onDown(e) {
+        if (e.target.tagName === 'SPAN') return; // 不拖动角标
         var pos = getPos(e);
         startX = pos.x;
         startY = pos.y;
         var rect = btn.getBoundingClientRect();
         initialLeft = rect.left;
         initialTop = rect.top;
-
-        longPressTimer = setTimeout(function () {
-          isDragging = true;
-          btn.classList.add('ts-dragging');
-        }, LONG_PRESS_DURATION);
+        isDragging = false;
+        hasMoved = false;
 
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
@@ -106,22 +110,21 @@ var FloatingButton = (function () {
       }
 
       function onMove(e) {
-        if (!isDragging) {
-          // 检查是否移动了足够距离
-          var pos = getPos(e);
-          if (Math.abs(pos.x - startX) > 5 || Math.abs(pos.y - startY) > 5) {
-            // 移动超过阈值，但还没到长按时间 → 取消（阻止误触拖拽）
-          }
-          return;
-        }
-        e.preventDefault();
         var pos = getPos(e);
         var dx = pos.x - startX;
         var dy = pos.y - startY;
+
+        if (!isDragging && (Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD)) {
+          isDragging = true;
+          hasMoved = true;
+          btn.classList.add('ts-dragging');
+        }
+
+        if (!isDragging) return;
+        e.preventDefault();
+
         var left = initialLeft + dx;
         var top = initialTop + dy;
-
-        // 边界限制
         var maxX = window.innerWidth - btn.offsetWidth - 8;
         var maxY = window.innerHeight - btn.offsetHeight - 8;
         left = Math.max(8, Math.min(left, maxX));
@@ -136,18 +139,15 @@ var FloatingButton = (function () {
       }
 
       function onUp() {
-        clearTimeout(longPressTimer);
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
         document.removeEventListener('touchmove', onMove);
         document.removeEventListener('touchend', onUp);
 
         if (isDragging) {
-          setTimeout(function () {
-            btn.classList.remove('ts-dragging');
-          }, 200);
+          btn.classList.remove('ts-dragging');
           self._savePosition();
-          isDragging = false;
+          self._wasDragged = true;
         }
       }
     },
@@ -157,7 +157,7 @@ var FloatingButton = (function () {
     _savePosition: function () {
       try {
         localStorage.setItem(
-          (constants.STORAGE_KEYS && constants.STORAGE_KEYS.BUTTON_POSITION) || 'testsnap_btn_pos',
+          (constants.STORAGE_KEYS && constants.STORAGE_KEYS.BUTTON_POSITION) || 'testsnap_btn_pos_v2',
           JSON.stringify(this._position)
         );
       } catch (e) { /* ignore */ }
@@ -166,7 +166,7 @@ var FloatingButton = (function () {
     _loadPosition: function () {
       try {
         var raw = localStorage.getItem(
-          (constants.STORAGE_KEYS && constants.STORAGE_KEYS.BUTTON_POSITION) || 'testsnap_btn_pos'
+          (constants.STORAGE_KEYS && constants.STORAGE_KEYS.BUTTON_POSITION) || 'testsnap_btn_pos_v2'
         );
         if (raw) return JSON.parse(raw);
       } catch (e) { /* ignore */ }
