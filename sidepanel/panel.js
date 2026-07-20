@@ -185,11 +185,20 @@
 
     var statusIcon = note.status === 'resolved' ? '✅' : '📝';
 
+    var toggleIcon = note.status === 'resolved' ? '✅' : '📝';
+    var toggleTitle = note.status === 'resolved' ? '标记待处理' : '标记已处理';
+
     div.innerHTML =
       '<div class="sp-note-item-header">' +
-        '<span class="sp-note-status">' + statusIcon + '</span>' +
+        '<span class="sp-note-status">' + toggleIcon + '</span>' +
         '<span class="sp-note-domain">' + helpers.escapeHtml(note.pageDomain || '') + '</span>' +
         '<span class="sp-note-time">' + helpers.formatRelativeTime(note.createdAt) + '</span>' +
+        '<span class="sp-note-actions">' +
+          '<button class="sp-note-act-btn" data-act="toggle" title="' + toggleTitle + '">' + toggleIcon + '</button>' +
+          '<button class="sp-note-act-btn" data-act="copy" title="复制内容">📋</button>' +
+          '<button class="sp-note-act-btn" data-act="open" title="打开页面">🔗</button>' +
+          '<button class="sp-note-act-btn sp-note-act-del" data-act="delete" title="删除">🗑</button>' +
+        '</span>' +
       '</div>' +
       '<div class="sp-note-item-content">' + helpers.escapeHtml(helpers.truncateText(note.content, 100)) + '</div>' +
       (note.tags.length > 0
@@ -200,7 +209,21 @@
           '</div>'
         : '');
 
-    div.addEventListener('click', function () {
+    // 绑定操作按钮
+    div.querySelectorAll('.sp-note-act-btn').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var act = this.getAttribute('data-act');
+        if (act === 'toggle') toggleNoteStatus(note);
+        else if (act === 'copy') { navigator.clipboard.writeText(note.content); showToast('✅ 已复制'); }
+        else if (act === 'open') chrome.tabs.create({ url: note.pageUrl });
+        else if (act === 'delete') openDeleteDialog(note.id);
+      });
+    });
+
+    // 点击列表项 → 查看详情
+    div.addEventListener('click', function (e) {
+      if (e.target.closest('.sp-note-act-btn')) return;
       selectNote(note);
     });
 

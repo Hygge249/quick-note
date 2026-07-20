@@ -192,7 +192,7 @@ var NotePanel = (function () {
         var img = new Image();
         img.onload = function () {
           var canvas = document.createElement('canvas');
-          var maxW = 800, maxH = 600;
+          var maxW = 1600, maxH = 1200;
           var w = img.width, h = img.height;
           if (w > maxW || h > maxH) {
             var ratio = Math.min(maxW / w, maxH / h);
@@ -203,7 +203,7 @@ var NotePanel = (function () {
           canvas.height = h;
           var ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
           self._images.push({ dataUrl: dataUrl, width: w, height: h });
           self._renderImages();
         };

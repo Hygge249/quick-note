@@ -109,9 +109,19 @@
   H.sendMessage = function (action, payload) {
     return new Promise((resolve, reject) => {
       try {
+        if (!chrome.runtime || !chrome.runtime.id) {
+          reject(new Error('扩展已刷新，请刷新页面后重试'));
+          return;
+        }
         chrome.runtime.sendMessage({ action, payload }, (response) => {
           if (chrome.runtime.lastError) {
-            reject(new Error(chrome.runtime.lastError.message));
+            var msg = chrome.runtime.lastError.message || '';
+            if (msg.indexOf('Extension context invalidated') !== -1 ||
+                msg.indexOf('disconnected') !== -1) {
+              reject(new Error('扩展已刷新，请刷新页面后重试'));
+            } else {
+              reject(new Error(msg));
+            }
             return;
           }
           if (response && response.success) {
@@ -121,7 +131,13 @@
           }
         });
       } catch (e) {
-        reject(e);
+        var em = e.message || '';
+        if (em.indexOf('Extension context invalidated') !== -1 ||
+            em.indexOf('disconnected') !== -1) {
+          reject(new Error('扩展已刷新，请刷新页面后重试'));
+        } else {
+          reject(e);
+        }
       }
     });
   };
