@@ -187,9 +187,11 @@
 
     var toggleIcon = note.status === 'resolved' ? '✅' : '📝';
     var toggleTitle = note.status === 'resolved' ? '标记待处理' : '标记已处理';
+    var pinTitle = note.pinned ? '取消置顶' : '置顶';
 
     div.innerHTML =
       '<div class="sp-note-item-header">' +
+        '<button class="sp-note-pin' + (note.pinned ? ' pinned' : '') + '" data-act="pin" title="' + pinTitle + '">📌</button>' +
         '<span class="sp-note-status">' + toggleIcon + '</span>' +
         '<span class="sp-note-domain">' + helpers.escapeHtml(note.pageDomain || '') + '</span>' +
         '<span class="sp-note-time">' + helpers.formatRelativeTime(note.createdAt) + '</span>' +
@@ -218,6 +220,7 @@
         else if (act === 'copy') { navigator.clipboard.writeText(note.content); showToast('✅ 已复制'); }
         else if (act === 'open') chrome.tabs.create({ url: note.pageUrl });
         else if (act === 'delete') openDeleteDialog(note.id);
+        else if (act === 'pin') togglePin(note);
       });
     });
 
@@ -605,6 +608,22 @@
   function closeDeleteDialog() {
     els.deleteOverlay.classList.add('hidden');
     state.deleteTargetId = null;
+  }
+
+  // ==================== 置顶 ====================
+
+  function togglePin(note) {
+    helpers.sendMessage(ACTIONS.UPDATE_NOTE, {
+      id: note.id,
+      updates: { pinned: !note.pinned }
+    })
+    .then(function (updated) {
+      var idx = state.notes.findIndex(function (n) { return n.id === updated.id; });
+      if (idx !== -1) state.notes[idx] = updated;
+      renderList();
+      showToast(updated.pinned ? '📌 已置顶' : '已取消置顶');
+    })
+    .catch(function (err) { showToast('操作失败: ' + err.message); });
   }
 
   // ==================== 状态切换 ====================

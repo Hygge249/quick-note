@@ -25,6 +25,10 @@ var FloatingButton = (function () {
     render: function () {
       var self = this;
 
+      // 先清除已有的旧按钮（SPA 切换时可能残留）
+      var existing = document.getElementById('ts-floating-btn');
+      if (existing) existing.remove();
+
       // 按钮容器（用于拖拽定位）
       this._wrapper = document.createElement('div');
       this._wrapper.id = 'ts-floating-btn';
@@ -40,6 +44,56 @@ var FloatingButton = (function () {
 
       // 初始化加载未处理数量
       this._loadBadgeCount();
+
+      // 自动半隐
+      this._setupAutoHide();
+    },
+
+    _setupAutoHide: function () {
+      var self = this;
+      var btn = this._wrapper;
+      var timer = null;
+      var hidden = false;
+
+      function startTimer() {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (self._isPanelOpen) return;
+          hideBtn();
+        }, 1000);
+      }
+
+      function hideBtn() {
+        if (btn.classList.contains('ts-dragging')) { startTimer(); return; }
+        hidden = true;
+        var rect = btn.getBoundingClientRect();
+        var distLeft = rect.left;
+        var distRight = window.innerWidth - rect.right;
+        // 往最近的边缘缩
+        if (distLeft < distRight) {
+          btn.style.transform = 'translateX(-' + Math.round(rect.width * 0.6) + 'px)';
+        } else {
+          btn.style.transform = 'translateX(' + Math.round(rect.width * 0.6) + 'px)';
+        }
+      }
+
+      function showBtn() {
+        hidden = false;
+        btn.style.transform = 'translateX(0)';
+        startTimer();
+      }
+
+      btn.addEventListener('mouseenter', function () {
+        if (hidden) showBtn();
+        else clearTimeout(timer);
+      });
+
+      btn.addEventListener('mouseleave', function () {
+        startTimer();
+      });
+
+      // 初始化计时器
+      startTimer();
     },
 
     _getHTML: function () {

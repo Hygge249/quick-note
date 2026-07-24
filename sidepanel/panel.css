@@ -255,6 +255,34 @@ body {
   border-left-color: var(--primary);
 }
 
+/* 置顶 */
+.sp-note-pin {
+  width: 24px; height: 24px;
+  border: none; background: transparent;
+  font-size: 12px; cursor: pointer;
+  border-radius: 4px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.15s, background 0.12s;
+  flex-shrink: 0;
+}
+
+.sp-note-item:hover .sp-note-pin { opacity: 0.5; }
+.sp-note-item:hover .sp-note-pin:hover { opacity: 1; background: #e2e8f0; }
+
+.sp-note-pin.pinned {
+  opacity: 1;
+  filter: grayscale(0);
+}
+
+.sp-note-item:has(.sp-note-pin.pinned) {
+  background: #fffdf0;
+}
+
+.sp-note-item:has(.sp-note-pin.pinned).ts-selected {
+  background: #fef3c7;
+  border-left-color: #f59e0b;
+}
+
 .sp-note-item-header {
   display: flex;
   align-items: center;

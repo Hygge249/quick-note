@@ -29,6 +29,10 @@ var NotePanel = (function () {
       if (this._el) return;
 
       var self = this;
+      // 先清除已有的旧面板（SPA 切换时可能残留）
+      var existing = document.getElementById('ts-panel');
+      if (existing) existing.remove();
+
       this._el = document.createElement('div');
       this._el.id = 'ts-panel';
       this._el.innerHTML = this._getHTML();

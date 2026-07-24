@@ -91,6 +91,7 @@
       pageTitle: pageTitle || '',
       pageDomain: extractDomain(pageUrl || ''),
       status: 'pending',
+      pinned: false,
       createdAt: now,
       updatedAt: now
     };
@@ -155,14 +156,23 @@
           );
         }
 
-        // 排序：默认按创建时间倒序
+        // 排序：默认按创建时间倒序，置顶优先
         const sort = sortBy || 'createdAt_desc';
         if (sort === 'createdAt_desc') {
-          notes.sort((a, b) => b.createdAt - a.createdAt);
+          notes.sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return b.createdAt - a.createdAt;
+          });
         } else if (sort === 'createdAt_asc') {
-          notes.sort((a, b) => a.createdAt - b.createdAt);
+          notes.sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return a.createdAt - b.createdAt;
+          });
         } else if (sort === 'domain') {
-          notes.sort((a, b) => a.pageDomain.localeCompare(b.pageDomain));
+          notes.sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return a.pageDomain.localeCompare(b.pageDomain);
+          });
         }
 
         // 分页
@@ -198,7 +208,10 @@
             n.pageDomain.toLowerCase().includes(kw)
           );
         });
-        notes.sort((a, b) => b.createdAt - a.createdAt);
+        notes.sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return b.createdAt - a.createdAt;
+        });
         resolve(notes);
       };
 
